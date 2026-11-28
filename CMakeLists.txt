@@ -58,7 +58,11 @@ endif()
 
 install(FILES k9/gxde-requ.edging DESTINATION ${CMAKE_INSTALL_BINDIR}/../share/gxde-k9/edging)
 install(FILES bin/gxde-requ-setter DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES libexec/close_window DESTINATION ${CMAKE_INSTALL_BINDIR}/../libexec/gxde-requ/bin)
+install(FILES
+    libexec/close_screen
+    libexec/close_window
+    DESTINATION ${CMAKE_INSTALL_BINDIR}/../libexec/gxde-requ/bin
+)
 
 
 install(TARGETS gxde-requ

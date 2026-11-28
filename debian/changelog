@@ -1,3 +1,9 @@
+gxde-requ (1.4.6) unstable; urgency=low
+  * 修复关闭屏幕快捷输入在 Wayland/flakewm 下不工作的问题
+  * 为关闭屏幕命令增加 X11 和 Wayland 显示电源控制回退
+
+  -- shenmo <shenmo@spark-app.store>  Sat, 28 Nov 2026 23:15:00 +0800
+
 gxde-requ (1.4.5) UNRELEASED; urgency=low
   * 修复了Wayland下热区触发不稳定且触发角经常被顶栏挤掉的问题
   * 清理了一下仓库

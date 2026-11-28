@@ -1,0 +1,34 @@
+#!/bin/sh
+
+# Turn off the displays using the active session's display control API.
+# flakewm exposes the Deepin WM action; other Wayland desktops may provide
+# one of the standard output control helpers.
+if [ "${XDG_SESSION_TYPE:-}" = wayland ] || [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    if command -v dbus-send >/dev/null 2>&1 && \
+        dbus-send --session --dest=com.deepin.wm --print-reply \
+        /com/deepin/wm com.deepin.wm.PerformAction int32:6 >/dev/null 2>&1; then
+        exit 0
+    fi
+
+    if command -v output-doctor >/dev/null 2>&1; then
+        outputs=$(output-doctor --monitor 2>/dev/null | awk '/^[^[:space:]]+/ { print $1 }')
+        if [ -n "$outputs" ]; then
+            status=0
+            for output in $outputs; do
+                output-doctor --output "$output" --dpms off || status=$?
+            done
+            exit "$status"
+        fi
+    fi
+
+    echo "无法找到 Wayland 显示电源控制接口。" >&2
+    exit 1
+fi
+
+if command -v xset >/dev/null 2>&1; then
+    xset dpms force off
+    exit $?
+fi
+
+echo "无法找到 X11 显示电源控制工具 xset。" >&2
+exit 1
