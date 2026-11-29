@@ -14,7 +14,7 @@ Now GXDE Hot Zone supports both X11 & Wayland.
 
 ### Build Via CMake
 
-You will need to have Qt6 and LayerShellQt ready, then:
+You will need to have Qt6, LayerShellQt and libwayland-dev ready, then:
 
 ```Shell
 $ mkdir build && cd build

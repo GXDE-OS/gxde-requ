@@ -14,7 +14,7 @@ GXDE热区是对Deepin 15时代热区的复刻，它利用了屏幕的四个角�
 
 ### 使用CMake构建
 
-您需要确保您的系统上安装了Qt6与LayerShellQt的开发包，然后可以执行：
+您需要确保您的系统上安装了 Qt6、LayerShellQt 与 libwayland-dev 的开发包，然后可以执行：
 
 ```shell
 $ mkdir build && cd build

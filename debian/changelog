@@ -1,3 +1,10 @@
+gxde-requ (1.4.7) unstable; urgency=low
+
+  * 内置「快速黑屏」改用 org_kde_kwin_dpms 小工具，修复 flakewm/Wayland 下熄屏无效
+  * 新增 wl-dpms 客户端与 dpms 协议定义，构建依赖补充 libwayland-dev
+
+  -- shenmo <shenmo@spark-app.store>  Sun, 29 Nov 2026 20:08:39 +0800
+
 gxde-requ (1.4.6) unstable; urgency=low
   * 修复关闭屏幕快捷输入在 Wayland/flakewm 下不工作的问题
   * 为关闭屏幕命令增加 X11 和 Wayland 显示电源控制回退

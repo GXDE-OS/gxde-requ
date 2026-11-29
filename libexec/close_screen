@@ -1,9 +1,17 @@
 #!/bin/sh
 
 # Turn off the displays using the active session's display control API.
-# flakewm exposes the Deepin WM action; other Wayland desktops may provide
-# one of the standard output control helpers.
+# flakewm provides org_kde_kwin_dpms; X11 uses the DPMS extension via xset;
+# other Wayland desktops may provide one of the standard output control helpers.
+
+self_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
 if [ "${XDG_SESSION_TYPE:-}" = wayland ] || [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    # GXDE/flakewm and other compositors implementing org_kde_kwin_dpms.
+    if [ -x "$self_dir/wl-dpms" ] && "$self_dir/wl-dpms" off 2>/dev/null; then
+        exit 0
+    fi
+
     if command -v dbus-send >/dev/null 2>&1 && \
         dbus-send --session --dest=com.deepin.wm --print-reply \
         /com/deepin/wm com.deepin.wm.PerformAction int32:6 >/dev/null 2>&1; then
