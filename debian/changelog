@@ -1,3 +1,10 @@
+gxde-requ (1.4.8) unstable; urgency=low
+
+  * 启动时把配置里旧版「快速黑屏」命令（xset dpms force off）迁移为
+    close_screen，修复 Wayland 下已设置过热区却仍然熄屏无效的问题
+
+  -- shenmo <shenmo@spark-app.store>  Mon, 30 Nov 2026 22:42:00 +0800
+
 gxde-requ (1.4.7) unstable; urgency=low
 
   * 内置「快速黑屏」改用 org_kde_kwin_dpms 小工具，修复 flakewm/Wayland 下熄屏无效

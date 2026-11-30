@@ -2,6 +2,18 @@
 #include <QDebug>
 #include <QScreen>
 
+// 旧版热区设置把“快速黑屏”写死成 xset（只有 X11 生效），这里在读取配置时
+// 统一迁移到 close_screen：它会按当前会话选择 Wayland 下的 DPMS 关闭方式，
+// X11 下回退到 xset。迁移结果会写回配置，避免每次启动都再转换一遍。
+static QString migrateLegacyScreenOff(const QString &shell)
+{
+    if (shell.contains(QLatin1String("xset dpms force off"))) {
+        return QStringLiteral("sh -c \"sleep 0.5 && /usr/libexec/gxde-requ/bin/close_screen\"");
+    }
+
+    return shell;
+}
+
 Widget::Widget(QScreen *screen, QWidget *parent) : QWidget(parent) {
     TopLeft = new requ(screen, requ::TopLeft);
     TopRight = new requ(screen, requ::TopRight);
@@ -47,10 +59,21 @@ Widget::Widget(QScreen *screen, QWidget *parent) : QWidget(parent) {
         tmp->setValue("count", tmp->value("count").toInt() + 1);
     }
 
-    TopLeft->setShell(qaq->value("TopLeftShell").toString());
-    TopRight->setShell(qaq->value("TopRightShell").toString());
-    LowerLeft->setShell(qaq->value("LowerLeftShell").toString());
-    LowerRight->setShell(qaq->value("LowerRightShell").toString());
+    auto loadCorner = [&](requ *zone, const QString &key) {
+        const QString stored = qaq->value(key).toString();
+        const QString migrated = migrateLegacyScreenOff(stored);
+
+        if (migrated != stored) {
+            qaq->setValue(key, migrated);
+        }
+
+        zone->setShell(migrated);
+    };
+
+    loadCorner(TopLeft, "TopLeftShell");
+    loadCorner(TopRight, "TopRightShell");
+    loadCorner(LowerLeft, "LowerLeftShell");
+    loadCorner(LowerRight, "LowerRightShell");
 
     qDebug() << qaq->value("TopLeftShell").toString();
     qDebug() << qaq->value("TopRightShell").toString();
