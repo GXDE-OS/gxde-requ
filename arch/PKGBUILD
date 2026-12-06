@@ -1,6 +1,6 @@
 # Maintainer: CharOfString <root@charofstring.cc>
 pkgname=gxde-requ
-pkgver=1.4.7
+pkgver=1.4.9
 pkgrel=1
 pkgdesc='GXDE hot corner launcher (ReQu)'
 arch=('x86_64' 'aarch64')

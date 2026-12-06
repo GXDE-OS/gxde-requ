@@ -1,3 +1,17 @@
+gxde-requ (1.4.9) unstable; urgency=low
+
+  * 修复 Wayland 下热区触发一次后再次快速滑入角落无响应的问题：指针完全
+    离开热区窗口时复位展开状态和计时器（此前只处理窗口内的 HoverMove，
+    指针快速越过窗口直接落到角落时不会重新计时）
+  * 修复显示器热插拔 / 主屏变化后不会为新屏幕重建热区窗口的问题：
+    screenAdded 等信号的 connect 传了 NULL receiver，连接被 Qt 拒绝
+  * gxde-requ-setter 按 QSettings/INI 规则转义并用双引号包裹命令，避免
+    含引号的命令（如「快速黑屏」）被其他读取配置的程序误读
+  * 移除热区设置里的「关闭窗口」预设；设置器的动作列表改为按数组展开，
+    以后增删预设不会再出现下标错位
+
+ -- shenmo <shenmo@spark-app.store>  Sun, 06 Dec 2026 19:07:00 +0800
+
 gxde-requ (1.4.8) unstable; urgency=low
 
   * 启动时把配置里旧版「快速黑屏」命令（xset dpms force off）迁移为

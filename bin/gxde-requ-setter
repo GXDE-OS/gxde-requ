@@ -13,15 +13,19 @@ fi
 # 修改指定热角的Shell命令
 modify_hot_corner() {
     local corner=$1
-    # ini 需要转义 " 号
-    local command=${2//\"/\\\"}
+    local command=$2
     if [[ -z "$corner" || -z "$command" ]]; then
         echo "使用错误：必须提供热角和命令！"
         exit 1
     fi
+    # 配置由 QSettings 以 INI 格式读写：反斜杠和双引号需要转义，整段值再用
+    # 双引号包起来。这样命令里带引号（内置的「快速黑屏」就是 sh -c "..."）
+    # 或反斜杠时，gxde-requ 和读取配置的守护进程都能拿到原始命令。
+    local escaped=${command//\\/\\\\}
+    escaped=${escaped//\"/\\\"}
     # 更新配置文件
     sed -i "/^${corner}Shell=.*/d" "$CONFIG_FILE"
-    echo "${corner}Shell=${command}" >> "$CONFIG_FILE"
+    printf '%sShell="%s"\n' "$corner" "$escaped" >> "$CONFIG_FILE"
     echo "已更新热角 $corner 对应的命令为: $command"
 }
 
@@ -46,7 +50,6 @@ show_gui() {
         "打开启动器"
         "所有窗口"
         "快速黑屏"
-        "关闭窗口"
         "自定义"
     )
     local commands=(
@@ -55,7 +58,6 @@ show_gui() {
         "dbus-send --print-reply --dest=com.deepin.dde.Launcher /com/deepin/dde/Launcher com.deepin.dde.Launcher.Toggle"
         "dbus-send --session --dest=com.deepin.wm --print-reply /com/deepin/wm com.deepin.wm.PerformAction int32:6"
         "/usr/libexec/gxde-requ/bin/close_screen"
-        "/usr/libexec/gxde-requ/bin/close_window"
         "自定义"
     )
 
@@ -80,15 +82,13 @@ show_gui() {
         return
     fi
 
-    # 选择用途
+    # 选择用途：直接把两个数组展开成 zenity 的两列表格，增删预设时不会错位
+    local selection_args=()
+    for i in "${!descriptions[@]}"; do
+        selection_args+=("${descriptions[i]}" "${commands[i]}")
+    done
     local selection=$(zenity --list --title="选择用途" --column="用途" --column="命令" \
-        "${descriptions[0]}" "${commands[0]}" \
-        "${descriptions[1]}" "${commands[1]}" \
-        "${descriptions[2]}" "${commands[2]}" \
-        "${descriptions[3]}" "${commands[3]}" \
-        "${descriptions[4]}" "${commands[4]}" \
-        "${descriptions[5]}" "${commands[5]}" \
-        "${descriptions[6]}" "${commands[6]}" \
+        "${selection_args[@]}" \
         --width=500 --height=300 --print-column=2)
 
     if [ -z "$selection" ]; then

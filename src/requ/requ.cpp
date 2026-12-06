@@ -161,6 +161,21 @@ void requ::paintEvent(QPaintEvent *) {
 
 bool requ::eventFilter(QObject *obj, QEvent *event) {
     if (obj == this) {
+        // 指针完全离开窗口时必须复位状态，否则窗口会一直停在展开后的 30x30，
+        // mouseOnHotPlace 也始终为 true。再次快速滑到角落时，指针会直接落在
+        // 已展开窗口的角落上，不会重新开始计时，于是热区没有任何反应；只有先把
+        // 鼠标在窗口内往上挪一点（触发 HoverMove 的 else 分支）才能恢复。
+        // Wayland 下窗口由合成器锚定在角落，这种“只离开窗口、不产生窗口内
+        // HoverMove”的情况比 X11 常见得多。
+        if (event->type() == QEvent::HoverLeave || event->type() == QEvent::Leave) {
+            if (mouseOnHotPlace) {
+                mouseOnHotPlace = false;
+                resizeWindow(showPlace);
+                Timer->stop();
+            }
+            return QWidget::eventFilter(obj, event);
+        }
+
         if (event->type() == QEvent::HoverMove || event->type() == QEvent::HoverEnter) {
             auto hoverEvent = static_cast<QHoverEvent *>(event);
             QPoint cursorPos = hoverEvent->pos(); // 获取鼠标位置
